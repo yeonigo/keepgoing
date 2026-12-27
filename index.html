@@ -169,6 +169,8 @@ footer{padding-block:36px;font-size:14px;color:var(--soft)}footer .in{display:fl
 @media(min-width:641px) and (max-width:940px){.mo article:last-child{grid-column:span 2}}
 @media(max-width:940px){.mo{grid-template-columns:repeat(2,minmax(0,1fr))}.keep{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.row>.nm{grid-column:1/-1}.feel{grid-template-columns:minmax(0,1fr)}.says{flex-direction:row;flex-wrap:wrap}.says button:hover{transform:none}}
 @media(max-width:640px){.abox{height:62px;padding:0 8px 0 18px;gap:10px}.ago{width:46px;height:46px}#ah{font-size:17px}nav .b:not(:last-child){display:none}.row,.mo{grid-template-columns:minmax(0,1fr)}.mo .wide{grid-column:auto}.mo article{padding:26px 22px 0}.wall{grid-template-columns:1fr 1.45fr 1fr;gap:8px;padding:8px}.wall>div{gap:8px}.wall>div:nth-child(n+4){display:none}.win{height:460px}.pick{bottom:12px;padding:5px}.pick button{padding:0 11px;font-size:14px}.how{grid-template-columns:minmax(0,1fr)}.how img{width:150px}.sz li:nth-child(4),.sz li:nth-child(5){display:none}.keep{gap:12px}.keep li{padding:28px 12px 26px;border-radius:20px}.keep .ic{width:68px;height:68px;border-radius:20px}.keep .ic{font-size:34px}.keep h3{font-size:18px;margin-top:18px}.feel{gap:14px}.says{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:6px 16px 18px}.says button{flex:none;white-space:nowrap;font-size:15px;padding:10px 16px}.nt{min-height:0}.nt,.tell{grid-template-columns:minmax(0,1fr)}.np{aspect-ratio:16/10}.nx{padding:24px 22px}.tell{padding:14px}.tell p{min-height:3.2em}.tell button{margin-top:8px}}
+/* 복사 막기: 글 선택, 이미지 끌기와 길게 눌러 저장하기를 막아요 */
+body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @media(prefers-reduced-motion:reduce){.end.play h2 i,.end.play #one{animation:none}.cue path{animation:none}.sw2{animation:none}.mo article.on:hover{transform:none}.rail{padding-inline:var(--fade)}#ah.t::after{animation:none}html{scroll-behavior:auto}*{transition:none!important}.js .rv:not(.on){transform:none}}
 </style>
 </head>
@@ -246,6 +248,11 @@ const B={
  p:{n:'킵 피피팅',u:'https://yeonigo.github.io/keepppting/',k:'#c3dc8a',h:'빈 슬라이드 앞에서<br>덜 막막하게',p:'색 조합과 한글 글꼴, 레이아웃 136가지를 같은 내용으로 비교해요. IR부터 포트폴리오까지, 장의 순서도 골라 볼 수 있어요.',c:[['색감',30],['폰트',18],['레이아웃',136],['디테일',17],['용어',15],['덱 순서',6],['체크리스트',18]]}};
 const fr=k=>`<svg class="fr" aria-hidden="true"><use href="#f-${k}"/></svg>`,go=(k,h='')=>`href="${B[k].u}${h}" target="_blank" rel="noopener"`,im=(f,s,a='')=>`<img src="img/${f}.webp" alt="${a}" style="${s}" loading="lazy">`;
 
+/* 복사 막기: '이 말 복사하기' 버튼, 입력칸, 글 링크의 오른쪽 클릭은 그대로 돼요 */
+{const inp=t=>t.closest?.('input,textarea'),stop=(n,ok)=>document.addEventListener(n,e=>{if(!ok(e.target))e.preventDefault()});
+for(const n of['copy','cut','selectstart'])stop(n,t=>inp(t.closest?t:t.parentElement||document.body));
+stop('dragstart',()=>false);stop('contextmenu',t=>inp(t)||t.closest?.('a[href]')&&!t.closest('img,picture,canvas'))}
+
 /* 첫 화면: 세 도감의 실제 예시 */
 const SZ={d:[300,300],r:[900,506],p:[588,332]};
 $('wall').innerHTML=[['d-dissolve','d-t_ring','d-htcircle','d-inflate','d-t_twist'],['r-diag','p-cover-kiwi','r-silhouette','p-kpi','r-thirds','p-dtree'],['d-t_mixfont','d-paperfold','d-halftone','d-t_sphere','d-mosaic'],['p-overlap','r-lead','p-bigdonut','r-els','p-journey','r-lowkey'],['d-papercut','d-t_tunnel','d-lowpoly','d-t_gridtype','d-embroidery'],['r-rembrandt','p-waterfall','r-highkey','p-radar','p-cover-coral','p-kanban']].map(c=>'<div>'+c.map(f=>{const k=f[0],s=SZ[k];return`<a class="tl ${k}" ${go(k)} aria-label="${B[k].n} 열기"><img src="img/${f}.webp" width="${s[0]}" height="${s[1]}" alt=""></a>`}).join('')+'</div>').join('');
@@ -296,7 +303,7 @@ $('name').innerHTML=FEEL.map(([,k,n,img,a,b])=>{const x=ITEMS.find(x=>x[0]===k&&
 const feel=(i,first)=>{[...$('says').children].forEach((e,j)=>e.setAttribute('aria-pressed',j===i));
  [...$('name').children].forEach((e,j)=>e.className=j===i?first?'on':'on sw2':'');if(!first)$('said').textContent=FEEL[i][2]};
 $('name').addEventListener('click',async e=>{const t=e.target.closest('.cp');if(!t)return;const b=FEEL[[...$('name').children].indexOf(t.closest('#name>div'))][5];
- try{await navigator.clipboard.writeText(b.replace(/[\[\]]/g,''));t.textContent='복사했어요'}catch{t.textContent='복사가 막혀 있어요. 글을 직접 선택해 주세요'}setTimeout(()=>{t.textContent='이 말 복사하기'},2200)});
+ try{await navigator.clipboard.writeText(b.replace(/[\[\]]/g,''));t.textContent='복사했어요'}catch{t.textContent='복사하지 못했어요. 다시 눌러 주세요'}setTimeout(()=>{t.textContent='이 말 복사하기'},2200)});
 $('says').innerHTML=FEEL.map(f=>`<button type="button" aria-pressed="false">${f[0]}</button>`).join('');
 $('says').addEventListener('click',e=>{const b=e.target.closest('button');if(b){feel([...$('says').children].indexOf(b));const s=$('says');s.scrollTo({left:b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});feel(0,true);
 
